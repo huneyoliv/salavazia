@@ -1,13 +1,16 @@
-const CACHE_NAME = 'salavazia-v10';
+const CACHE_NAME = 'salavazia-v18';
 const CORE_ASSETS = [
   './',
   './index.html',
   './css/app.css',
+  './css/campus.css',
   './js/schedule.js',
   './js/geo.js',
   './js/ui.js',
   './js/app.js',
   './images/logo.png',
+  './images/papai-noel-espiando.png',
+  './images/parede-tijolos.svg',
   './favicon.png',
   './favicon.ico',
   './icons/apple-touch-icon.png',

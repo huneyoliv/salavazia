@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Sala Vazia UFS — Salas e Didáticas Livres na UFS</title>
   <meta name="description" content="Consulte em tempo real a disponibilidade das salas de aula e didáticas na Universidade Federal de Sergipe (UFS).">
-  <meta name="theme-color" content="#0b0f17">
+  <meta name="theme-color" content="#0b1210">
 
   <!-- PWA Manifest & Favicon -->
   <link rel="manifest" href="./manifest.json">
@@ -13,12 +13,13 @@
   <link rel="shortcut icon" href="./favicon.ico">
   <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
 
-  <!-- Typography: Inter font -->
+  <!-- Typography: campus directory and timetable numerals -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="./css/app.css?v=2.3.1">
+  <link rel="stylesheet" href="./css/app.css?v=2.6.4">
+  <link rel="stylesheet" href="./css/campus.css?v=1.0.0">
 </head>
 <body>
   <div class="app-layout">
@@ -32,8 +33,9 @@
           <div class="brand-headings">
             <div class="brand-title-row">
               <h1 class="brand-title">Sala Vazia</h1>
+              <span class="brand-campus">/ UFS</span>
             </div>
-            <p class="brand-description">Disponibilidade de salas e didáticas em tempo real</p>
+            <p class="brand-description">Universidade Federal de Sergipe</p>
           </div>
         </div>
 
@@ -45,56 +47,56 @@
           </div>
         </div>
       </div>
-
-      <!-- GPS Notice Banner -->
-      <section id="gps-banner" class="gps-container" aria-label="Geolocalização"></section>
-
-      <!-- Data Source Notice -->
-      <section id="source-notice" class="notice-container" aria-label="Aviso sobre fonte de dados"></section>
     </header>
 
     <!-- Main Content -->
     <main class="app-main">
-      <!-- Quick Stats Ribbon -->
-      <section class="stats-ribbon" aria-label="Resumo do campus">
-        <div class="stat-cell">
-          <span class="stat-dot dot-free"></span>
-          <span class="stat-label">Livres agora:</span>
-          <strong class="stat-value text-free" id="metric-free">--</strong>
+      <!-- Live campus availability -->
+      <section class="availability-board" aria-label="Resumo do campus">
+        <div class="availability-primary">
+          <span class="section-kicker">Disponibilidade / agora</span>
+          <div class="availability-mainline">
+            <strong class="availability-number text-free" id="metric-free">--</strong>
+            <h2 class="availability-title">
+              <span id="free-rooms-label">salas livres</span>
+              <small>neste momento</small>
+            </h2>
+          </div>
         </div>
-        <div class="stat-divider"></div>
-        <div class="stat-cell">
-          <span class="stat-dot dot-occupied"></span>
-          <span class="stat-label">Em aula:</span>
-          <strong class="stat-value text-occupied" id="metric-occupied">--</strong>
-        </div>
-        <div class="stat-divider"></div>
-        <div class="stat-cell stat-nearest">
-          <svg class="icon-inline" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/>
-            <circle cx="12" cy="10" r="3"/>
-          </svg>
-          <span class="stat-label">Mais próximo:</span>
-          <strong class="stat-value text-neutral" id="metric-nearest">--</strong>
+
+        <div class="availability-secondary">
+          <div class="availability-stat">
+            <span>Em aula</span>
+            <strong class="text-occupied" id="metric-occupied">--</strong>
+          </div>
+          <div class="availability-stat availability-nearest">
+            <span>Prédio mais próximo</span>
+            <strong class="text-neutral" id="metric-nearest">--</strong>
+          </div>
         </div>
       </section>
 
-      <!-- Filter Controls Card -->
+      <!-- Search and campus directory filters -->
       <section class="controls-card" aria-label="Filtros e busca">
+        <div class="search-heading">
+          <label for="search-input">Encontre um espaço</label>
+          <span>Nome, número ou disciplina</span>
+        </div>
         <div class="search-box">
-          <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="11" cy="11" r="8"/>
             <path d="m21 21-4.35-4.35"/>
           </svg>
           <input
-            type="text"
+            type="search"
             id="search-input"
             class="search-input"
-            placeholder="Buscar por prédio, número de sala ou disciplina (ex: Didática 6, 106, Letras)..."
+            placeholder="Ex.: Didática 6, 106 ou Letras"
             aria-label="Buscar salas"
+            autocomplete="off"
           >
-          <button id="btn-clear-search" class="btn-clear" aria-label="Limpar busca" title="Limpar busca">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <button id="btn-clear-search" class="btn-clear" type="button" aria-label="Limpar busca" title="Limpar busca">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <line x1="18" y1="6" x2="6" y2="18"/>
               <line x1="6" y1="6" x2="18" y2="18"/>
             </svg>
@@ -102,30 +104,42 @@
         </div>
 
         <div class="filters-bar">
-          <!-- Campus Segmented Buttons -->
-          <div class="campus-pills-group" role="tablist" aria-label="Filtrar por Campus">
-            <button class="campus-pill active" data-campus="all">Todos os campi</button>
-            <button class="campus-pill" data-campus="São Cristóvão">São Cristóvão</button>
-            <button class="campus-pill" data-campus="Itabaiana">Itabaiana</button>
-            <button class="campus-pill" data-campus="Aracaju">Aracaju</button>
+          <div class="campus-pills-group" role="group" aria-label="Filtrar por Campus">
+            <button class="campus-pill active" type="button" data-campus="all" aria-pressed="true">Todos</button>
+            <button class="campus-pill" type="button" data-campus="São Cristóvão" aria-pressed="false">São Cristóvão</button>
+            <button class="campus-pill" type="button" data-campus="Itabaiana" aria-pressed="false">Itabaiana</button>
+            <button class="campus-pill" type="button" data-campus="Aracaju" aria-pressed="false">Aracaju</button>
           </div>
 
-          <!-- Selects & Toggle -->
-          <div class="secondary-filters">
-            <div class="select-container">
-              <select id="filter-building" class="custom-select" aria-label="Filtrar por Prédio">
-                <option value="all">Todos os prédios</option>
-              </select>
-            </div>
+          <button class="filters-toggle" id="filters-toggle" type="button" aria-expanded="false" aria-controls="secondary-filters">
+            <span>Filtros</span>
+            <span class="filters-count" id="active-filters-count" hidden>0</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m6 9 6 6 6-6"/>
+            </svg>
+          </button>
 
-            <div class="select-container">
-              <select id="filter-category" class="custom-select" aria-label="Filtrar por Categoria">
-                <option value="all">Todas as categorias</option>
-                <option value="SALA DE AULA">Salas de Aula</option>
-                <option value="LABORATORIO">Laboratórios</option>
-                <option value="AUDITORIO">Auditórios</option>
-              </select>
-            </div>
+          <div class="secondary-filters" id="secondary-filters">
+            <label class="filter-field" for="filter-building">
+              <span>Prédio</span>
+              <span class="select-container">
+                <select id="filter-building" class="custom-select" aria-label="Filtrar por Prédio">
+                  <option value="all">Todos os prédios</option>
+                </select>
+              </span>
+            </label>
+
+            <label class="filter-field" for="filter-category">
+              <span>Categoria</span>
+              <span class="select-container">
+                <select id="filter-category" class="custom-select" aria-label="Filtrar por Categoria">
+                  <option value="all">Todas as categorias</option>
+                  <option value="SALA DE AULA">Salas de aula</option>
+                  <option value="LABORATORIO">Laboratórios</option>
+                  <option value="AUDITORIO">Auditórios</option>
+                </select>
+              </span>
+            </label>
 
             <label class="switch-container" for="toggle-free-only">
               <span class="switch-track">
@@ -137,6 +151,9 @@
           </div>
         </div>
       </section>
+
+      <!-- GPS Notice Banner -->
+      <section id="gps-banner" class="gps-container" aria-label="Geolocalização"></section>
 
       <!-- Results Subheader -->
       <div class="results-toolbar">
@@ -163,6 +180,8 @@
 
     <!-- Footer -->
     <footer class="app-footer">
+      <!-- Data Source Notice -->
+      <section id="source-notice" class="notice-container" aria-label="Aviso sobre fonte de dados"></section>
       <div class="footer-inner">
         <div class="footer-meta">
           <p class="footer-title"><strong>Sala Vazia UFS</strong> · Consulta de salas abertas e didáticas</p>
@@ -179,6 +198,21 @@
         </div>
       </div>
     </footer>
+  </div>
+
+  <!-- Christmas Decoration -->
+  <div class="christmas-snow" aria-hidden="true"></div>
+  <div class="christmas-santa-scene" aria-hidden="true">
+    <div class="christmas-brick-wall"></div>
+    <img
+      src="./images/papai-noel-espiando.png"
+      alt=""
+      class="christmas-santa"
+      width="640"
+      height="640"
+      draggable="false"
+      decoding="async"
+    >
   </div>
 
   <!-- Mobile Install App Prompt -->
@@ -210,7 +244,7 @@
   <!-- Scripts -->
   <script src="./js/schedule.js?v=2.3.2"></script>
   <script src="./js/geo.js?v=2.3.2"></script>
-  <script src="./js/ui.js?v=2.3.2"></script>
-  <script src="./js/app.js?v=2.3.2"></script>
+  <script src="./js/ui.js?v=2.4.0"></script>
+  <script src="./js/app.js?v=2.4.0"></script>
 </body>
 </html>

@@ -370,6 +370,16 @@ function filterAndSortRooms(evaluatedRooms, scheduleState) {
   return filtered;
 }
 
+function updateFilterDisclosure() {
+  const { building, category, freeOnly } = AppState.filters;
+  const activeCount = Number(building !== 'all') + Number(category !== 'all') + Number(!freeOnly);
+  const countEl = document.getElementById('active-filters-count');
+  if (countEl) {
+    countEl.textContent = activeCount;
+    countEl.hidden = activeCount === 0;
+  }
+}
+
 function updateAppView() {
   const scheduleState = window.ScheduleEngine.getCurrentScheduleState();
   window.UI.renderClock(scheduleState);
@@ -403,6 +413,7 @@ function updateAppView() {
 
   window.UI.renderMetrics(totalActive, totalFree, totalOccupied, isExpediente ? nearestInfo : null);
   window.UI.renderRoomsGrid(filteredRooms, AppState.buildingsData, AppState.userCoords, isPreview, totalCount, scheduleState);
+  updateFilterDisclosure();
 }
 
 async function requestGpsLocation() {
@@ -423,6 +434,16 @@ async function requestGpsLocation() {
 }
 
 function setupEventListeners() {
+  // Compact filter disclosure on mobile
+  const filtersToggle = document.getElementById('filters-toggle');
+  const secondaryFilters = document.getElementById('secondary-filters');
+  if (filtersToggle && secondaryFilters) {
+    filtersToggle.addEventListener('click', () => {
+      const isOpen = secondaryFilters.classList.toggle('is-open');
+      filtersToggle.setAttribute('aria-expanded', String(isOpen));
+    });
+  }
+
   // Search input
   const searchInput = document.getElementById('search-input');
   if (searchInput) {
@@ -457,8 +478,12 @@ function setupEventListeners() {
   const campusPills = document.querySelectorAll('.campus-pill');
   campusPills.forEach((pill) => {
     pill.addEventListener('click', (e) => {
-      campusPills.forEach((p) => p.classList.remove('active'));
+      campusPills.forEach((p) => {
+        p.classList.remove('active');
+        p.setAttribute('aria-pressed', 'false');
+      });
       e.currentTarget.classList.add('active');
+      e.currentTarget.setAttribute('aria-pressed', 'true');
       AppState.showAll = true;
       AppState.filters.campus = e.currentTarget.dataset.campus;
       populateBuildingFilter();
@@ -513,6 +538,7 @@ function showRoomDetails(roomId) {
   const coursesList = (room.courses || [])
     .map((c) => `<li><strong>${escapeHtml(c.code)}</strong> — ${escapeHtml(c.name)}</li>`)
     .join('');
+  const sigaaUrl = window.UI.getSigaaRoomUrl(room.id);
 
   modalBody.innerHTML = `
     <h2>${escapeHtml(room.name)}</h2>
@@ -522,6 +548,13 @@ function showRoomDetails(roomId) {
       <span>Capacidade: <strong>${room.capacity || 0} lugares</strong></span>
       <span>Categoria: <strong>${escapeHtml(room.category || '-')}</strong></span>
     </div>
+
+    <a class="modal-sigaa-link" href="${sigaaUrl}" target="_blank" rel="noopener noreferrer">
+      <span>Abrir página desta sala no SIGAA</span>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M15 3h6v6"/><path d="m10 14 11-11"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+      </svg>
+    </a>
 
     <h3>Disciplinas alocadas neste semestre</h3>
     <ul class="courses-list">
@@ -554,7 +587,9 @@ function resetFilters() {
 
   const campusPills = document.querySelectorAll('.campus-pill');
   campusPills.forEach((p) => {
-    p.classList.toggle('active', p.dataset.campus === 'all');
+    const isActive = p.dataset.campus === 'all';
+    p.classList.toggle('active', isActive);
+    p.setAttribute('aria-pressed', String(isActive));
   });
 
   populateBuildingFilter();

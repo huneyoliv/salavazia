@@ -133,8 +133,8 @@ function renderSourceNotice() {
         <line x1="12" y1="17" x2="12.01" y2="17"/>
       </svg>
       <div class="notice-content">
-        Os dados do <strong>Sala Vazia</strong> são obtidos diretamente do <strong>SIGAA</strong>, por meio dos QR Codes das salas.
-        Por isso, só é possível saber se há aula em uma sala se o professor a reservar previamente no SIGAA.
+        <strong>Como os dados funcionam:</strong> a disponibilidade vem das reservas de sala no SIGAA, coletadas pelos QR Codes.
+        Sem uma reserva registrada, a sala aparece como livre.
       </div>
     </div>
   `;
@@ -145,184 +145,115 @@ function renderMetrics(totalRooms, totalFree, totalOccupied, nearestInfo) {
   const freeEl = document.getElementById('metric-free');
   const occupiedEl = document.getElementById('metric-occupied');
   const nearestEl = document.getElementById('metric-nearest');
+  const freeLabelEl = document.getElementById('free-rooms-label');
 
   if (totalRooms === 0) {
     if (freeEl) freeEl.textContent = '--';
     if (occupiedEl) occupiedEl.textContent = '--';
     if (nearestEl) nearestEl.textContent = '--';
+    if (freeLabelEl) freeLabelEl.textContent = 'salas livres';
     return;
   }
 
   if (freeEl) freeEl.textContent = totalFree;
   if (occupiedEl) occupiedEl.textContent = totalOccupied;
+  if (freeLabelEl) freeLabelEl.textContent = totalFree === 1 ? 'sala livre' : 'salas livres';
   if (nearestEl) {
     if (nearestInfo) {
-      nearestEl.textContent = `${nearestInfo.key} (${nearestInfo.distanceFormatted})`;
+      nearestEl.textContent = `${nearestInfo.key} · ${nearestInfo.distanceFormatted}`;
     } else {
-      nearestEl.textContent = 'Não detectado';
+      nearestEl.textContent = 'Ative o GPS';
     }
   }
+}
+
+function getSigaaRoomUrl(roomId) {
+  return `https://www.sigaa.ufs.br/sigaa/public/espaco_fisico/impressao_salas/${encodeURIComponent(roomId)}`;
 }
 
 function renderRoomCard(room, buildingInfo, distanceMeters) {
   const isOffHours = Boolean(room.is_off_hours);
   const isFree = Boolean(room.is_free_now);
+  let stateClass = 'room-state-off';
+  let statusClass = 'status-off';
+  let statusLabel = 'Sem expediente';
+  let projectionHtml = 'Fora do horário de expediente letivo';
 
-  let statusBadgeHtml = '';
-  let projectionHtml = '';
-
-  if (isOffHours) {
-    statusBadgeHtml = `
-      <span class="status-pill pill-off">
-        <span class="badge-dot"></span>
-        Sem expediente
-      </span>
-    `;
-    projectionHtml = `
-      <div class="card-projection-box">
-        <span class="projection-text is-off">Fora do horário de expediente letivo</span>
-      </div>
-    `;
-  } else if (room.will_be_occupied_soon) {
-    statusBadgeHtml = `
-      <span class="status-pill pill-warning">
-        <span class="badge-dot"></span>
-        Ocupa às ${escapeHtml(room.next_slot_start || '')}
-      </span>
-    `;
-    const nextClassText = room.next_class ? ` (${escapeHtml(room.next_class)})` : '';
-    projectionHtml = `
-      <div class="card-projection-box">
-        <svg class="projection-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="10"/>
-          <line x1="12" y1="8" x2="12" y2="12"/>
-          <line x1="12" y1="16" x2="12.01" y2="16"/>
-        </svg>
-        <span class="projection-text is-warning">⚠️ Livre agora · <strong>Ocupa às ${escapeHtml(room.next_slot_start || '')}</strong>${nextClassText}</span>
-      </div>
-    `;
-  } else if (room.will_be_free_soon) {
-    statusBadgeHtml = `
-      <span class="status-pill pill-upcoming">
-        <span class="badge-dot"></span>
-        Libera às ${escapeHtml(room.next_slot_start || '')}
-      </span>
-    `;
-    projectionHtml = `
-      <div class="card-projection-box">
-        <svg class="projection-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="10"/>
-          <polyline points="12 6 12 12 16 14"/>
-        </svg>
-        <span class="projection-text is-upcoming">✨ <strong>Libera às ${escapeHtml(room.next_slot_start || '')}</strong> · Livre no próximo horário</span>
-      </div>
-    `;
-  } else if (isFree) {
-    statusBadgeHtml = `
-      <span class="status-pill pill-free">
-        <span class="badge-dot"></span>
-        Livre agora
-      </span>
-    `;
-
-    let timeText = 'Livre pelo restante do dia';
+  if (room.will_be_occupied_soon && !isOffHours) {
+    stateClass = 'room-state-warning';
+    statusClass = 'status-warning';
+    statusLabel = 'Livre agora';
+    const nextClassText = room.next_class ? ` · ${escapeHtml(room.next_class)}` : '';
+    projectionHtml = `<strong>Ocupa às ${escapeHtml(room.next_slot_start || '')}</strong>${nextClassText}`;
+  } else if (room.will_be_free_soon && !isOffHours) {
+    stateClass = 'room-state-upcoming';
+    statusClass = 'status-upcoming';
+    statusLabel = `Libera às ${escapeHtml(room.next_slot_start || '')}`;
+    projectionHtml = '<strong>Livre no próximo horário</strong>';
+  } else if (isFree && !isOffHours) {
+    stateClass = 'room-state-free';
+    statusClass = 'status-free';
+    statusLabel = 'Livre agora';
+    projectionHtml = '<strong>Pelo restante do dia</strong>';
     if (room.free_until && room.free_until !== 'Resto do dia') {
-      timeText = `Livre até <strong>${room.free_until}</strong>${room.next_class ? ` · Próx: ${escapeHtml(room.next_class)}` : ''}`;
+      const nextClassText = room.next_class ? ` · Próx.: ${escapeHtml(room.next_class)}` : '';
+      projectionHtml = `<strong>Até ${escapeHtml(room.free_until)}</strong>${nextClassText}`;
     }
-
-    projectionHtml = `
-      <div class="card-projection-box">
-        <svg class="projection-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="10"/>
-          <polyline points="12 6 12 12 16 14"/>
-        </svg>
-        <span class="projection-text is-free">${timeText}</span>
-      </div>
-    `;
-  } else {
-    statusBadgeHtml = `
-      <span class="status-pill pill-occupied">
-        <span class="badge-dot"></span>
-        Em aula
-      </span>
-    `;
-
+  } else if (!isOffHours) {
+    stateClass = 'room-state-occupied';
+    statusClass = 'status-occupied';
+    statusLabel = 'Em aula';
     const className = room.current_class ? escapeHtml(room.current_class) : 'Turma';
-    const releaseTime = room.free_at ? room.free_at : 'fim do turno';
-
-    projectionHtml = `
-      <div class="card-projection-box">
-        <svg class="projection-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="10"/>
-          <polyline points="12 6 12 12 16 14"/>
-        </svg>
-        <span class="projection-text is-occupied">Ocupada por <strong>${className}</strong> · Libera às <strong>${releaseTime}</strong></span>
-      </div>
-    `;
+    const releaseTime = room.free_at ? escapeHtml(room.free_at) : 'fim do turno';
+    projectionHtml = `<strong>${className}</strong> · Libera às <strong>${releaseTime}</strong>`;
   }
 
   const freeCount = room.free_slots_remaining !== undefined ? room.free_slots_remaining : room.free_slots_total;
   const freeCountHtml = typeof freeCount === 'number'
-    ? `<span class="meta-item" title="Horários disponíveis hoje">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="10"/>
-          <polyline points="12 6 12 12 16 14"/>
-        </svg>
-        ${freeCount} ${freeCount === 1 ? 'horário livre' : 'horários livres'}
-      </span>`
+    ? `<span class="meta-item" title="Horários disponíveis hoje">${freeCount} ${freeCount === 1 ? 'horário hoje' : 'horários hoje'}</span>`
     : '';
 
   const distanceHtml = distanceMeters !== null
-    ? `<span class="meta-item meta-distance">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/>
-          <circle cx="12" cy="10" r="3"/>
-        </svg>
-        ${window.GeoEngine.formatDistance(distanceMeters)}
-      </span>`
+    ? `<span class="meta-item meta-distance">${escapeHtml(window.GeoEngine.formatDistance(distanceMeters))}</span>`
     : '';
 
-  const buildingName = buildingInfo ? buildingInfo.name : room.building;
-  const campusName = buildingInfo ? buildingInfo.campus : 'UFS';
   const roomDisplayTitle = room.room_number ? `Sala ${escapeHtml(room.room_number)}` : escapeHtml(room.name);
+  const roomHeading = room.room_number
+    ? `<span>Sala</span>${escapeHtml(room.room_number)}`
+    : escapeHtml(room.name);
+  const sigaaUrl = getSigaaRoomUrl(room.id);
 
   return `
-    <article class="room-card" data-room-id="${room.id}">
-      <div class="room-card-header">
-        <div class="room-title-group">
-          <span class="building-label">${escapeHtml(buildingName)}</span>
-          <h3 class="room-heading">${roomDisplayTitle}</h3>
-        </div>
-        ${statusBadgeHtml}
+    <article class="room-card ${stateClass}" data-room-id="${escapeHtml(room.id)}">
+      <div class="room-identity">
+        <h4 class="room-heading">${roomHeading}</h4>
+        <span class="room-category">${escapeHtml(room.category || 'Sala de aula')}</span>
       </div>
 
-      <div class="card-meta-row">
-        <span class="meta-item">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
-            <circle cx="9" cy="7" r="4"/>
-            <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
-            <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
-          </svg>
-          Cap. ${room.capacity || 0}
-        </span>
-        <span class="meta-item">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M13 4h3a2 2 0 0 1 2 2v14"/>
-            <path d="M2 20h20"/>
-            <path d="M13 20V4a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v16"/>
-          </svg>
-          ${escapeHtml(room.category || 'Sala de aula')}
-        </span>
+      <div class="room-availability">
+        <span class="room-status ${statusClass}"><span class="badge-dot"></span>${statusLabel}</span>
+        <p class="room-projection">${projectionHtml}</p>
+      </div>
+
+      <div class="room-specs">
+        <span class="meta-item">${room.capacity || 0} lugares</span>
         ${freeCountHtml}
         ${distanceHtml}
       </div>
 
-      ${projectionHtml}
-
-      <div class="card-footer-row">
-        <span class="campus-caption">${escapeHtml(campusName)}</span>
-        <button class="btn-open-details" onclick="window.App.showRoomDetails(${room.id})">Ver horários</button>
+      <div class="room-actions">
+        <a class="btn-sigaa" href="${sigaaUrl}" target="_blank" rel="noopener noreferrer" aria-label="Abrir ${roomDisplayTitle} no SIGAA">
+          SIGAA
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M15 3h6v6"/><path d="m10 14 11-11"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+          </svg>
+        </a>
+        <button class="btn-open-details" type="button" onclick="window.App.showRoomDetails(${room.id})" aria-label="Ver horários de ${roomDisplayTitle}">
+          Horários
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 12h14"/><path d="m13 6 6 6-6 6"/>
+          </svg>
+        </button>
       </div>
     </article>
   `;
@@ -367,7 +298,9 @@ function renderRoomsGrid(rooms, buildings, userCoords, isPreview, totalCount, sc
 
   if (countEl) {
     if (isPreview) {
-      countEl.textContent = `Mostrando as 5 salas mais próximas (de ${totalCount} disponíveis)`;
+      countEl.textContent = userCoords
+        ? `${rooms.length} salas mais próximas · ${totalCount} disponíveis`
+        : `${rooms.length} salas em destaque · ${totalCount} disponíveis`;
     } else {
       const freeCount = rooms.filter((r) => r.is_free_now).length;
       const occupiedCount = rooms.length - freeCount;
@@ -381,25 +314,51 @@ function renderRoomsGrid(rooms, buildings, userCoords, isPreview, totalCount, sc
     }
   }
 
-  const cardsHtml = rooms.map((room) => {
-    const buildingInfo = buildings[room.building];
-    let dist = null;
-    if (userCoords && buildingInfo && typeof buildingInfo.lat === 'number') {
-      dist = window.GeoEngine.haversineDistance(
-        userCoords.lat,
-        userCoords.lng,
-        buildingInfo.lat,
-        buildingInfo.lng
-      );
-    }
-    return renderRoomCard(room, buildingInfo, dist);
+  const groupedRooms = new Map();
+  rooms.forEach((room) => {
+    if (!groupedRooms.has(room.building)) groupedRooms.set(room.building, []);
+    groupedRooms.get(room.building).push(room);
+  });
+
+  const cardsHtml = Array.from(groupedRooms.entries()).map(([buildingKey, buildingRooms], groupIndex) => {
+    const buildingInfo = buildings[buildingKey];
+    const buildingName = buildingInfo ? buildingInfo.name : buildingKey;
+    const campusName = buildingInfo ? buildingInfo.campus : 'UFS';
+    const groupId = `building-group-${groupIndex}`;
+
+    const roomRows = buildingRooms.map((room) => {
+      let dist = null;
+      if (userCoords && buildingInfo && typeof buildingInfo.lat === 'number') {
+        dist = window.GeoEngine.haversineDistance(
+          userCoords.lat,
+          userCoords.lng,
+          buildingInfo.lat,
+          buildingInfo.lng
+        );
+      }
+      return renderRoomCard(room, buildingInfo, dist);
+    }).join('');
+
+    return `
+      <section class="room-building-group" aria-labelledby="${groupId}">
+        <header class="building-header">
+          <span class="building-index">${String(groupIndex + 1).padStart(2, '0')}</span>
+          <div class="building-heading">
+            <h3 id="${groupId}">${escapeHtml(buildingName)}</h3>
+            <p>${escapeHtml(campusName)}</p>
+          </div>
+          <span class="building-room-count">${buildingRooms.length} ${buildingRooms.length === 1 ? 'sala' : 'salas'}</span>
+        </header>
+        <div class="building-rooms">${roomRows}</div>
+      </section>
+    `;
   }).join('');
 
   if (isPreview) {
     container.innerHTML = `
       ${cardsHtml}
       <div class="show-all-banner">
-        <span>Exibindo as 5 salas prioritárias para acesso rápido.</span>
+        <span>Resultados priorizados por disponibilidade${userCoords ? ' e distância' : ''}.</span>
         <button class="btn-show-all" onclick="window.App.setShowAll(true)">Ver todas as ${totalCount} salas</button>
       </div>
     `;
@@ -414,6 +373,7 @@ window.UI = {
   renderGpsBanner,
   renderSourceNotice,
   renderMetrics,
+  getSigaaRoomUrl,
   renderRoomCard,
   renderRoomsGrid
 };
