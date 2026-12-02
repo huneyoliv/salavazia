@@ -864,6 +864,13 @@ select:focus-visible {
   background: var(--accent-hover);
 }
 
+.modal-sigaa-note {
+  margin: -16px 0 24px;
+  color: var(--text-muted);
+  font-size: 0.68rem;
+  line-height: 1.45;
+}
+
 .courses-list li {
   padding: 11px 0;
   background: transparent;

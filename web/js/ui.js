@@ -168,7 +168,9 @@ function renderMetrics(totalRooms, totalFree, totalOccupied, nearestInfo) {
 }
 
 function getSigaaRoomUrl(roomId) {
-  return `https://www.sigaa.ufs.br/sigaa/public/espaco_fisico/impressao_salas/${encodeURIComponent(roomId)}`;
+  // Preserve the QR Code route. The ignored origin parameter mitigates
+  // intermittent 404 responses from the SIGAA public Apache front end.
+  return `https://www.sigaa.ufs.br/sigaa/public/espaco_fisico/impressao_salas/${encodeURIComponent(roomId)}?origem=sala-vazia`;
 }
 
 function renderRoomCard(room, buildingInfo, distanceMeters) {
@@ -242,7 +244,7 @@ function renderRoomCard(room, buildingInfo, distanceMeters) {
       </div>
 
       <div class="room-actions">
-        <a class="btn-sigaa" href="${sigaaUrl}" target="_blank" rel="noopener noreferrer" aria-label="Abrir ${roomDisplayTitle} no SIGAA">
+        <a class="btn-sigaa" href="${sigaaUrl}" target="_blank" rel="noopener noreferrer" aria-label="Abrir ${roomDisplayTitle} no SIGAA" title="Se o SIGAA retornar 404, recarregue a página para tentar outra instância do servidor.">
           SIGAA
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M15 3h6v6"/><path d="m10 14 11-11"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
