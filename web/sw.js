@@ -1,4 +1,4 @@
-const CACHE_NAME = 'salavazia-v20';
+const CACHE_NAME = 'salavazia-v21';
 const CORE_ASSETS = [
   './',
   './index.html',

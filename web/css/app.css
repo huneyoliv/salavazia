@@ -1160,7 +1160,7 @@ body {
     url("../images/floco-neve.svg"),
     url("../images/floco-neve.svg");
   background-position: 12px 18px, 64px 92px, 118px 156px;
-  background-size: 180px 180px, 260px 260px, 340px 340px;
+  background-size: 120px 120px, 160px 160px, 200px 200px;
 }
 
 .christmas-snow::after {
@@ -1170,7 +1170,7 @@ body {
     url("../images/floco-neve.svg"),
     url("../images/floco-neve.svg");
   background-position: 82px 36px, 24px 130px, 104px 74px;
-  background-size: 260px 260px, 360px 360px, 200px 200px;
+  background-size: 100px 100px, 140px 140px, 80px 80px;
   animation-duration: 36s;
   animation-delay: -12s;
 }
