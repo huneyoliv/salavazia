@@ -1,12 +1,12 @@
 {
-  "generated_at": "2026-12-05T18:57:39.593953-03:00",
-  "evaluated_timestamp": "2026-12-05T18:57:39.593549-03:00",
+  "generated_at": "2026-12-06T00:21:04.900785-03:00",
+  "evaluated_timestamp": "2026-12-06T00:21:04.900394-03:00",
   "schedule": {
-    "day_of_week": 7,
-    "day_name": "Sábado",
+    "day_of_week": 1,
+    "day_name": "Domingo",
     "is_academic_hours": false,
     "is_expediente": false,
-    "status_label": "Sábado (aulas encerradas às 12:30)",
+    "status_label": "Domingo (sem aulas regulares)",
     "current_slot": null,
     "next_slot": null,
     "minutes_until_next": null,
