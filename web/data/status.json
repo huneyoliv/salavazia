@@ -1,9 +1,9 @@
 {
-  "generated_at": "2026-12-11T07:27:47.670003-03:00",
-  "evaluated_timestamp": "2026-12-11T07:27:47.669665-03:00",
+  "generated_at": "2026-12-12T02:59:12.481027-03:00",
+  "evaluated_timestamp": "2026-12-12T02:59:12.480630-03:00",
   "schedule": {
-    "day_of_week": 6,
-    "day_name": "Sexta-feira",
+    "day_of_week": 7,
+    "day_name": "Sábado",
     "is_academic_hours": false,
     "is_expediente": false,
     "status_label": "Fora de expediente (aulas iniciam às 07:30)",
