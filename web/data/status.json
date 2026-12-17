@@ -1,12 +1,12 @@
 {
-  "generated_at": "2026-12-16T22:29:19.238490-03:00",
-  "evaluated_timestamp": "2026-12-16T22:29:19.238174-03:00",
+  "generated_at": "2026-12-17T05:40:11.872355-03:00",
+  "evaluated_timestamp": "2026-12-17T05:40:11.871822-03:00",
   "schedule": {
-    "day_of_week": 4,
-    "day_name": "Quarta-feira",
+    "day_of_week": 5,
+    "day_name": "Quinta-feira",
     "is_academic_hours": false,
     "is_expediente": false,
-    "status_label": "Fora do horário de aulas",
+    "status_label": "Fora de expediente (aulas iniciam às 07:30)",
     "current_slot": null,
     "next_slot": null,
     "minutes_until_next": null,
